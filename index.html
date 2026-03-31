@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthUp - Edukasi & Informasi Kesehatan Modern</title>
+    <meta name="description" content="Platform edukasi kesehatan terlengkap untuk Kesehatan Remaja, Mental, Reproduksi, Germas, PHBS, dan Kesehatan Umum.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Ionicons for modern icons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <header>
+        <a href="#" class="logo">
+            <ion-icon name="medkit"></ion-icon> HealthUp
+        </a>
+        <nav class="nav-links">
+            <a href="#kategori">Kategori</a>
+            <a href="#artikel">Artikel Terbaru</a>
+            <button class="btn btn-outline" id="navLoginBtn">Masuk / Daftar</button>
+            <a href="user.html" id="userProfile" style="display: none; font-weight: 600; color: var(--primary); display: flex; align-items: center; gap: 6px; text-decoration:none; padding: 4px 12px; border: 1.5px solid var(--primary); border-radius: 20px; transition: background 0.3s;">
+                <ion-icon name="person-circle-outline" style="font-size: 1.4rem;"></ion-icon> 
+                <span id="userNameDisplay">Halo, User</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Solusi Kesehatan Anda</h1>
+            <p>Konsultasi, cari artikel, dan panduan kesehatan dari para ahli secara mudah kapan saja dan di mana saja.</p>
+            <div class="search-container">
+                <ion-icon name="search-outline" style="font-size: 1.2rem; color: var(--gray); padding-left: 0.5rem;"></ion-icon>
+                <input type="text" id="searchInput" class="search-input" placeholder="Cari topik kesehatan (mis. stres, PHBS)...">
+                <button class="search-btn" id="searchBtn">Cari</button>
+            </div>
+            <div class="search-tags" style="margin-top: 1.5rem; color: white; font-size: 0.95rem;">
+                Pencarian Populer: 
+                <span style="font-weight: 600; cursor: pointer; margin: 0 8px; text-decoration: underline;" onclick="document.getElementById('searchInput').value='Stres'; document.getElementById('searchBtn').click();">Stres</span>
+                <span style="font-weight: 600; cursor: pointer; margin: 0 8px; text-decoration: underline;" onclick="document.getElementById('searchInput').value='Germas'; document.getElementById('searchBtn').click();">Germas</span>
+                <span style="font-weight: 600; cursor: pointer; margin: 0 8px; text-decoration: underline;" onclick="document.getElementById('searchInput').value='PHBS'; document.getElementById('searchBtn').click();">PHBS</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kategori Fitur Utama -->
+    <section id="kategori" class="categories">
+        <h2 class="section-title">Telusuri Topik Kesehatan</h2>
+        <div class="category-grid" id="categoryGrid">
+            <!-- Categories will be rendered here by JS -->
+        </div>
+    </section>
+
+    <!-- Artikel Terbaru -->
+    <section id="artikel" class="articles-section">
+        <h2 class="section-title">Pilihan Editor</h2>
+        <div class="article-grid" id="articleList">
+            <!-- Articles will be rendered here by JS -->
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 HealthUp | Edukasi Kesehatan Interaktif. Semua hak dilindungi.</p>
+    </footer>
+
+    <!-- Modals -->
+    
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-content">
+            <button class="close-btn" id="closeLoginModal">&times;</button>
+            <h2 class="modal-title">Masuk ke Akun Anda</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Alamat Email Pengguna</label>
+                    <input type="text" id="email" class="form-control" placeholder="Ketik alamat email Anda..." autocomplete="off" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Kata Sandi</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Masuk / Daftar</button>
+            </form>
+            <p style="text-align: center; margin-top: 1.5rem; color: var(--gray); font-size: 0.9rem;">
+                Sistem akan mendaftarkan Anda otomatis jika akun belum ada.
+            </p>
+        </div>
+    </div>
+
+    <!-- Article Detail Modal -->
+    <div class="modal-overlay" id="articleModal">
+        <div class="modal-content article-modal">
+            <button class="close-btn" id="closeArticleModal" style="color: white; background: rgba(0,0,0,0.5); width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">&times;</button>
+            <div class="article-header-img" id="modalArticleImg"></div>
+            <div class="article-body">
+                <span class="category-tag" id="modalArticleKategori">Kategori</span>
+                <h2 id="modalArticleTitle">Judul Artikel</h2>
+                <div class="article-meta">
+                    <span id="modalArticleAuthorDate">Oleh Admin | 12 Oktober 2023</span>
+                    <div class="interaction-btns">
+                        <button class="icon-btn" id="btnLikeModal"><ion-icon name="heart-outline"></ion-icon> <span id="likeCountText">0</span></button>
+                        <button class="icon-btn" id="btnSaveModal"><ion-icon name="bookmark-outline"></ion-icon> Simpan</button>
+                    </div>
+                </div>
+                <div class="article-text" id="modalArticleContent">
+                    Konten artikel akan dimuat di sini...
+                </div>
+            </div>
+            
+            <!-- Comments Section -->
+            <div class="comments-section" id="commentsSection">
+                <h3 style="margin-bottom: 1.5rem;">Komentar (<span id="commentCountText">0</span>)</h3>
+                <div class="comment-box">
+                    <textarea class="comment-input" id="newCommentText" rows="3" placeholder="Bagikan pendapat Anda tentang artikel ini..."></textarea>
+                    <button class="btn btn-primary" id="btnSubmitComment" style="align-self: flex-start;">Kirim</button>
+                </div>
+                <div class="comment-list" id="commentList">
+                    <!-- Comments injected by js -->
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- UI Komponen Toast Berkelas -->
+    <div id="toastNotif" class="toast-popup">
+        <ion-icon name="information-circle"></ion-icon>
+        <span id="toastMsg">Tindakan berhasil!</span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthUp — Admin Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="admin-theme.css">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        #dashboardData { display: none; }
+        .view-section { display: none; }
+        .view-section.active {
+            display: block;
+            animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .login-card { width: 100%; max-width: 420px; padding: 3.5rem 3rem; }
+        .error-chip {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===================== LOGIN PORTAL ===================== -->
+    <div class="admin-login-wrapper" id="adminLoginWrapper">
+        <div class="glass-panel login-card">
+            <div style="text-align: center; margin-bottom: 2.5rem;">
+                <div style="width: 72px; height: 72px; background: linear-gradient(135deg, rgba(225,29,72,0.8), rgba(159,18,57,0.9)); border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; box-shadow: 0 16px 40px rgba(225,29,72,0.3);">
+                    <ion-icon name="medkit" style="font-size: 2.2rem; color:white;"></ion-icon>
+                </div>
+                <h2 style="font-size: 2rem; letter-spacing: -0.5px; margin-bottom: 6px;">Portal Admin</h2>
+                <p style="font-size: 0.9rem; opacity: 0.7;">HealthUp Content Management System</p>
+            </div>
+            
+            <form id="formLoginAdmin">
+                <div class="form-group" style="margin-bottom: 1.2rem;">
+                    <label style="font-size: 0.85rem; letter-spacing: 0.3px; margin-bottom: 8px; display: block;">Nama Pengguna</label>
+                    <input type="text" id="adminUser" class="form-control" placeholder="admin" required autofocus>
+                </div>
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label style="font-size: 0.85rem; letter-spacing: 0.3px; margin-bottom: 8px; display: block;">Kata Sandi</label>
+                    <input type="password" id="adminPass" class="form-control" placeholder="admin123" required>
+                </div>
+                <p id="errorMsg" class="error-chip">
+                    <ion-icon name="warning" style="vertical-align: middle; margin-right: 4px;"></ion-icon>
+                    Kredensial tidak valid!
+                </p>
+                <button type="submit" class="glass-btn">
+                    Masuk ke Dashboard &rarr;
+                </button>
+            </form>
+            
+            <p style="text-align: center; font-size: 0.85rem; margin-top: 2rem;">
+                <a href="index.html" style="text-decoration: none;">&larr; Kembali ke Beranda Publik</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- ===================== DASHBOARD LAYOUT ===================== -->
+    <div class="admin-layout" id="dashboardData">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-box">
+                    <ion-icon name="medkit-outline"></ion-icon>
+                </div>
+                <!-- Updated logo text to match the site context -->
+                <div class="logo-text">HealthUp</div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Main Menu</div>
+                <a href="#" class="nav-item active" data-target="view-ringkasan">
+                    <ion-icon name="grid-outline"></ion-icon> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="view-kelola">
+                    <ion-icon name="document-text-outline"></ion-icon> Kelola Artikel
+                </a>
+                <a href="#" class="nav-item" data-target="view-user">
+                    <ion-icon name="people-outline"></ion-icon> Manajemen User
+                </a>
+                <a href="#" class="nav-item" data-target="view-komentar">
+                    <ion-icon name="chatbubbles-outline"></ion-icon> Moderasi Komentar
+                </a>
+                <a href="#" class="nav-item" data-target="view-profil">
+                    <ion-icon name="person-circle-outline"></ion-icon> Profil Admin
+                </a>
+                <a href="#" class="nav-item" data-target="view-pengaturan">
+                    <ion-icon name="settings-outline"></ion-icon> Pengaturan
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="admin-main-wrapper">
+            
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="mobile-burger-admin" onclick="toggleAdminMobileSidebar()">
+                    <ion-icon name="menu-outline"></ion-icon>
+                </div>
+                <div class="nav-breadcrumb">Dashboard</div>
+                
+                <div class="nav-actions">
+                    <div class="header-search">
+                        <ion-icon name="search-outline"></ion-icon>
+                        <input type="text" placeholder="Cari..." id="adminSearchInput">
+                    </div>
+                    
+                    <div class="badge-icon" id="notificationBtn">
+                        <ion-icon name="notifications-outline"></ion-icon>
+                        <span class="badge-dot"></span>
+                        
+                        <div class="notification-dropdown" id="notificationDropdown">
+                            <div class="notif-header"><strong>Notifikasi</strong></div>
+                            <div class="notif-body">
+                                <a href="#" class="notif-item unread">
+                                    <div class="notif-icon blue"><ion-icon name="chatbubbles"></ion-icon></div>
+                                    <div class="notif-text"><p>Komentar baru perlu moderasi.</p><span>Barusan</span></div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="user-profile-nav" id="adminProfileBtn">
+                        <div class="user-text">
+                            <span class="user-name">Admin</span>
+                            <span class="user-role">Redaktur Utama</span>
+                        </div>
+                        <div class="user-avatar-small">A</div>
+                        <ion-icon name="chevron-down-outline" style="font-size:0.8rem;"></ion-icon>
+                        
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <a href="#" class="dropdown-item" onclick="navToView('view-profil')"><ion-icon name="person-outline"></ion-icon> Profil</a>
+                            <a href="#" class="dropdown-item" onclick="navToView('view-pengaturan')"><ion-icon name="settings-outline"></ion-icon> Pengaturan</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" class="dropdown-item text-danger" onclick="performAdminLogout()"><ion-icon name="log-out-outline"></ion-icon> Keluar</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- MOBILE SIDEBAR OVERLAY -->
+            <div class="admin-sidebar-mask" id="adminSidebarMask" onclick="toggleAdminMobileSidebar()"></div>
+            <aside class="sidebar admin-sidebar-overlay" id="adminSidebarOverlay">
+                <div class="sidebar-header" style="justify-content: space-between;">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="logo-box"><ion-icon name="medkit-outline"></ion-icon></div>
+                        <div class="logo-text">HealthUp</div>
+                    </div>
+                    <div onclick="toggleAdminMobileSidebar()" style="font-size:1.8rem; cursor:pointer;"><ion-icon name="close"></ion-icon></div>
+                </div>
+                <nav class="sidebar-nav">
+                    <a href="#" class="nav-item active" data-target="view-ringkasan" onclick="navToView('view-ringkasan'); toggleAdminMobileSidebar()">
+                        <ion-icon name="grid-outline"></ion-icon> Dashboard
+                    </a>
+                    <a href="#" class="nav-item" data-target="view-kelola" onclick="navToView('view-kelola'); toggleAdminMobileSidebar()">
+                        <ion-icon name="document-text-outline"></ion-icon> Kelola Artikel
+                    </a>
+                    <a href="#" class="nav-item" data-target="view-user" onclick="navToView('view-user'); toggleAdminMobileSidebar()">
+                        <ion-icon name="people-outline"></ion-icon> Manajemen User
+                    </a>
+                    <a href="#" class="nav-item" data-target="view-komentar" onclick="navToView('view-komentar'); toggleAdminMobileSidebar()">
+                        <ion-icon name="chatbubbles-outline"></ion-icon> Moderasi Komentar
+                    </a>
+                    <a href="#" class="nav-item" data-target="view-profil" onclick="navToView('view-profil'); toggleAdminMobileSidebar()">
+                        <ion-icon name="person-circle-outline"></ion-icon> Profil
+                    </a>
+                    <a href="#" class="nav-item" data-target="view-pengaturan" onclick="navToView('view-pengaturan'); toggleAdminMobileSidebar()">
+                        <ion-icon name="settings-outline"></ion-icon> Pengaturan
+                    </a>
+                    <a href="#" class="nav-item" onclick="performAdminLogout()" style="color:#ef4444;">
+                        <ion-icon name="log-out-outline" style="color:#ef4444;"></ion-icon> Keluar
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Scrollable Content -->
+            <main class="admin-main">
+
+                <!-- ===== VIEW 1: RINGKASAN ===== -->
+                <div id="view-ringkasan" class="view-section active">
+                    
+                    <div class="saas-grid">
+                        
+                        <!-- Top Stats -->
+                        <div class="saas-card" style="padding: 0;">
+                            <div style="padding: 1rem 1.5rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between;">
+                                <h3 style="font-size: 0.95rem; color: #64748b; font-weight: 600;">Ringkasan Platform</h3>
+                                <span style="font-size: 0.8rem; color: #94a3b8;">Diperbarui hari ini</span>
+                            </div>
+                            
+                            <div class="horizontal-stats-container" style="padding: 1.5rem 0;">
+                                <div>
+                                    <div class="stat-icon-circled blue"><ion-icon name="document-text"></ion-icon></div>
+                                    <div class="st-info">
+                                        <h4>Total Artikel</h4>
+                                        <p>124</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="stat-icon-circled pink"><ion-icon name="heart"></ion-icon></div>
+                                    <div class="st-info">
+                                        <h4>Interaksi Suka</h4>
+                                        <p>42.1K</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="stat-icon-circled green"><ion-icon name="people"></ion-icon></div>
+                                    <div class="st-info">
+                                        <h4>Pengguna Aktif</h4>
+                                        <p>1,208</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="stat-icon-circled teal"><ion-icon name="chatbubbles"></ion-icon></div>
+                                    <div class="st-info">
+                                        <h4>Komentar Baru</h4>
+                                        <p>38</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Charts Row -->
+                        <div class="chart-row">
+                            <div class="saas-card">
+                                <div class="card-title">Kategori Artikel Paling Diminati</div>
+                                <div class="chart-container">
+                                    <canvas id="chartKategori"></canvas>
+                                </div>
+                            </div>
+                            <div class="saas-card">
+                                <div class="card-title">Status Publikasi Konten</div>
+                                <div class="chart-container">
+                                    <canvas id="chartStatus"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bar Chart -->
+                        <div class="saas-card">
+                            <div class="card-title">Pertumbuhan Pengunjung (Dalam Ribuan / Bulan)</div>
+                            <div class="chart-container" style="height: 300px;">
+                                <canvas id="chartPengunjung"></canvas>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ===== VIEW 2: KELOLA ARTIKEL ===== -->
+                <div id="view-kelola" class="view-section">
+                    <div class="saas-card" style="padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.1rem; color: #1e293b; font-weight: 600;">Daftar Artikel</h3>
+                            <button class="btn-action primary" onclick="if(typeof openAddArticleModal === 'function') openAddArticleModal();"><ion-icon name="add"></ion-icon> Tulis Baru</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Judul Artikel</th>
+                                        <th>Kategori</th>
+                                        <th>Status</th>
+                                        <th>Tanggal</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelArtikelBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== VIEW 3: MANAJEMEN USER ===== -->
+                <div id="view-user" class="view-section">
+                    <div class="saas-card" style="padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                            <h3 style="font-size: 1.1rem; color: #1e293b; font-weight: 600;">Data Pengguna</h3>
+                            <button class="btn-action primary" onclick="if(typeof openAddUserModal === 'function') openAddUserModal();"><ion-icon name="person-add"></ion-icon> Tambah User</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Nama Lengkap</th>
+                                        <th>Email</th>
+                                        <th>Peran</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelUserBody">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Tabel Pengajuan Medis -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 3rem; margin-bottom: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+                            <div>
+                                <h3 style="font-size: 1.1rem; color: #1e293b; font-weight: 600; margin-bottom:0.2rem;">Verifikasi Berkas Dokter Ahli</h3>
+                                <p style="font-size: 0.85rem; color: #64748b; margin:0;">Tinjau pengajuan akun dokter dari database komunitas konsil medis.</p>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Pendaftar</th>
+                                        <th>Spesialisasi</th>
+                                        <th>Nomor STR</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabelDoctorReqBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== VIEW 4: KOMENTAR ===== -->
+                <div id="view-komentar" class="view-section">
+                    <div class="saas-card" style="padding: 1.5rem;">
+                        <h3 style="font-size: 1.1rem; color: #1e293b; font-weight: 600; margin-bottom: 1.5rem;">Moderasi Komentar Baru</h3>
+                        
+                        <div class="comment-mod-list" id="komentarModList">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== VIEW 5: PENGATURAN ===== -->
+                <div id="view-pengaturan" class="view-section">
+                    <div class="saas-card" style="padding: 2rem;">
+                        <h3 style="font-size: 1.1rem; color: #1e293b; font-weight: 600; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9;">Pengaturan Situs & Web</h3>
+                        
+                        <form onsubmit="if(typeof saveAdminSettings==='function') saveAdminSettings(event);" style="width: 100%;">
+                            <div style="display:flex; gap: 2rem; flex-wrap:wrap;">
+                                <div style="flex: 1; min-width: 300px;">
+                                    <h4 style="font-size:0.95rem; margin-bottom:1rem; color:#3b82f6;">Informasi Dasar</h4>
+                                    <div class="setting-group">
+                                        <label>Nama Situs / Website</label>
+                                        <input type="text" id="setSiteName" class="set-input">
+                                    </div>
+                                    <div class="setting-group">
+                                        <label>Email Kontak Admin</label>
+                                        <input type="email" id="setAdminEmail" class="set-input">
+                                    </div>
+                                    <div class="setting-group">
+                                        <label>Mode Pendaftaran Pengguna</label>
+                                        <select id="setRegMode" class="set-input">
+                                            <option value="Terbuka untuk Umum">Terbuka untuk Umum</option>
+                                            <option value="Perlu Verifikasi Email">Perlu Verifikasi Email</option>
+                                            <option value="Ditutup Sementara">Ditutup Sementara</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div style="flex: 1; min-width: 300px;">
+                                    <h4 style="font-size:0.95rem; margin-bottom:1rem; color:#3b82f6;">SEO & Keamanan</h4>
+                                    <div class="setting-group">
+                                        <label>Deskripsi Pencarian (SEO Meta)</label>
+                                        <textarea id="setSeoDesc" class="set-input" rows="3" style="resize:vertical;"></textarea>
+                                    </div>
+                                    <div class="setting-group" style="display:flex; align-items:center; gap: 10px; margin-top: 1.5rem; background:#f8fafc; padding:15px; border-radius:8px;">
+                                        <input type="checkbox" id="setAutoApprove" style="width: 18px; height: 18px;">
+                                        <label for="setAutoApprove" style="margin:0; font-weight:normal;">Otomatis setujui komentar pengguna (tanpa moderasi)</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid #f1f5f9; display:flex; justify-content:flex-end;">
+                                <button type="submit" class="btn-action primary" style="padding: 0.8rem 2rem; font-size: 1rem;"><ion-icon name="save-outline"></ion-icon> Simpan Perubahan</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ===== VIEW 6: PROFIL ADMIN ===== -->
+                <div id="view-profil" class="view-section">
+                    <div class="saas-card" style="padding: 2rem;">
+                        <h3 style="font-size: 1.1rem; color: #1e293b; font-weight: 600; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #f1f5f9;">Informasi Profil Anda</h3>
+                        
+                        <div style="display: flex; gap: 2rem; align-items: flex-start; flex-wrap: wrap;">
+                            <div style="text-align: center; max-width: 200px;">
+                                <div style="width: 120px; height: 120px; background: #e0f2fe; color: #0284c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 2.5rem; margin: 0 auto 1rem; background-size: cover; background-position: center;" id="profilAvatarLg">A</div>
+                                <input type="file" id="avatarUploadInput" accept="image/*" style="display:none;" onchange="handleAvatarUpload(event)">
+                                <button class="btn-action sm" style="background: #f1f5f9; color: #475569;" onclick="document.getElementById('avatarUploadInput').click();"><ion-icon name="camera-outline"></ion-icon> Ubah Foto</button>
+                            </div>
+                            <div style="flex: 1; min-width: 300px;">
+                                <form onsubmit="event.preventDefault(); showAdminToast('Pembaruan profil telah berhasil disimpan!');" style="width: 100%;">
+                                    <div class="setting-group">
+                                        <label>Nama Lengkap (Tampil Di Redaksi)</label>
+                                        <input type="text" id="profName" class="set-input" value="Admin Utama">
+                                    </div>
+                                    <div class="setting-group">
+                                        <label>Email Pengguna</label>
+                                        <input type="email" id="profEmail" class="set-input" value="admin@healthup.com">
+                                    </div>
+                                    <div class="setting-group">
+                                        <label>Ganti Sandi Akun</label>
+                                        <input type="password" id="profPass" class="set-input" placeholder="Isi hanya jika ingin mengganti sandi...">
+                                    </div>
+                                    <div style="margin-top: 1.5rem;">
+                                        <button type="submit" class="btn-action primary" style="padding: 0.8rem 2rem; font-size: 1rem;"><ion-icon name="checkmark-circle-outline"></ion-icon> Simpan Profil</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== VIEW 7: NOTIFIKASI LENGKAP ===== -->
+                <div id="view-notifikasi" class="view-section">
+                    <div class="saas-card" style="padding: 2rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #f1f5f9; padding-bottom: 1rem;">
+                            <h3 style="font-size: 1.1rem; color: #1e293b; font-weight: 600;">Semua Pemberitahuan Sistem</h3>
+                            <button class="btn-action sm" style="background:#f1f5f9; color:#475569;" onclick="showAdminToast('Seluruh notifikasi ditandai sebagai telah dibaca.')"><ion-icon name="checkmark-done-outline"></ion-icon> Tandai Semua Dibaca</button>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 1rem;">
+                            <div class="notif-item unread" style="padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 8px; align-items:flex-start; cursor:pointer;" onclick="navToView('view-komentar')">
+                                <div class="notif-icon blue" style="width:40px;height:40px;font-size:1.5rem;"><ion-icon name="chatbubbles"></ion-icon></div>
+                                <div class="notif-text" style="flex:1;">
+                                    <p style="font-size:1.05rem; margin-bottom:0.3rem;"><strong>Dr. Budi</strong> membalas komentar Anda di "Pola Makan Sehat".</p>
+                                    <p style="color:#64748b; font-size:0.95rem; margin-bottom:0.5rem; line-height:1.4;">"Terima kasih atas masukannya, saran dari redaksi akan saya pertimbangkan di draft berikutnya."</p>
+                                    <span style="font-size:0.85rem; font-weight:600; color:#3b82f6;">2 menit yang lalu</span>
+                                </div>
+                            </div>
+                            <div class="notif-item unread" style="padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 8px; align-items:flex-start; cursor:pointer;" onclick="navToView('view-user')">
+                                <div class="notif-icon green" style="width:40px;height:40px;font-size:1.5rem;"><ion-icon name="person-add"></ion-icon></div>
+                                <div class="notif-text" style="flex:1;">
+                                    <p style="font-size:1.05rem; margin-bottom:0.3rem;"><strong>Sistem Bot</strong> melaporkan 12 pendaftaran pengguna baru hari ini.</p>
+                                    <p style="color:#64748b; font-size:0.95rem; margin-bottom:0.5rem; line-height:1.4;">3 pendaftar mendaftar sebagai Dokter (membutuhkan verifikasi lisensi medis).</p>
+                                    <span style="font-size:0.85rem; font-weight:600; color:#10b981;">1 jam yang lalu</span>
+                                </div>
+                            </div>
+                            <div class="notif-item" style="padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 8px; align-items:flex-start; cursor:pointer;" onclick="navToView('view-kelola')">
+                                <div class="notif-icon pink" style="width:40px;height:40px;font-size:1.5rem;"><ion-icon name="document-text"></ion-icon></div>
+                                <div class="notif-text" style="flex:1;">
+                                    <p style="font-size:1.05rem; margin-bottom:0.3rem;"><strong>Tinjauan Redaksi:</strong> Draft artikel "Tips Diet" menunggu persetujuan akhir.</p>
+                                    <p style="color:#64748b; font-size:0.95rem; margin-bottom:0.5rem; line-height:1.4;">"Admin, mohon cek ulang gambar banner apakah tidak menyalahi hak cipta."</p>
+                                    <span style="font-size:0.85rem; color:#94a3b8;">Kemarin, 14:30 WIB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Admin UI Toast -->
+    <div id="adminToast" style="position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1e293b; color: white; padding: 12px 24px; border-radius: 50px; font-size: 0.9rem; font-weight: 500; box-shadow: 0 10px 25px rgba(0,0,0,0.2); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); opacity: 0; z-index: 1000; display: flex; align-items: center; gap: 8px; pointer-events: none;">
+        <ion-icon name="information-circle"></ion-icon>
+        <span id="adminToastMsg">Pesan Notifikasi</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (sessionStorage.getItem('isAdmin') === 'true') {
+                document.getElementById('adminLoginWrapper').style.display = 'none';
+                document.getElementById('dashboardData').style.display = 'flex';
+                initCharts();
+                
+                if (window.location.hash) {
+                    let hashed = window.location.hash.substring(1);
+                    if (hashed === 'profil') hashed = 'view-profil';
+                    if (hashed === 'pengaturan') hashed = 'view-pengaturan';
+                    setTimeout(() => { if(typeof navToView==='function') navToView(hashed); }, 150);
+                }
+            }
+        });
+
+        document.getElementById('formLoginAdmin').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('adminUser').value;
+            const pass = document.getElementById('adminPass').value;
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (user === 'admin' && pass === 'admin123') {
+                errorMsg.style.display = 'none';
+                sessionStorage.setItem('isAdmin', 'true');
+
+                const loginWrapper = document.getElementById('adminLoginWrapper');
+                const dashboard = document.getElementById('dashboardData');
+
+                loginWrapper.style.opacity = '0';
+                setTimeout(() => {
+                    loginWrapper.style.display = 'none';
+                    dashboard.style.display = 'flex';
+                    dashboard.style.opacity = '0';
+                    setTimeout(() => {
+                        dashboard.style.transition = 'opacity 0.5s ease';
+                        dashboard.style.opacity = '1';
+                        initCharts(); 
+                    }, 50);
+                }, 400);
+
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        });
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (this.classList.contains('active')) return;
+
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                this.classList.add('active');
+
+                document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+
+                const targetId = this.getAttribute('data-target');
+                if (targetId) {
+                    const el = document.getElementById(targetId);
+                    if (el) el.classList.add('active');
+                }
+            });
+        });
+
+        window.navToView = function(targetId) {
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.querySelectorAll(`.nav-item[data-target="${targetId}"]`).forEach(n => n.classList.add('active'));
+
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            const el = document.getElementById(targetId);
+            if (el) el.classList.add('active');
+            
+            const pD = document.getElementById('profileDropdown');
+            if(pD) pD.classList.remove('show');
+        };
+
+        function performAdminLogout() {
+            sessionStorage.removeItem('isAdmin');
+            window.location.href = 'index.html';
+        }
+
+        function showAdminToast(msg) {
+            const toast = document.getElementById('adminToast');
+            const toastMsg = document.getElementById('adminToastMsg');
+            if (toast && toastMsg) {
+                toastMsg.innerText = msg;
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(-50%) translateY(0)';
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(-50%) translateY(100px)';
+                }, 3000);
+            }
+        }
+
+        function toggleAdminMobileSidebar() {
+            document.getElementById('adminSidebarOverlay').classList.toggle('active');
+            document.getElementById('adminSidebarMask').classList.toggle('active');
+        }
+
+        // Profile & Notification Dropdown Logic
+        const adminProfileBtn = document.getElementById('adminProfileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const notificationBtn = document.getElementById('notificationBtn');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const btnLangToggle = document.getElementById('btnLangToggle');
+        const langDropdown = document.getElementById('langDropdown');
+        
+        if (adminProfileBtn && profileDropdown) {
+            adminProfileBtn.addEventListener('click', function(e) {
+                if (!e.target.closest('.dropdown-item')) {
+                    e.preventDefault();
+                    profileDropdown.classList.toggle('show');
+                    if(notificationDropdown) notificationDropdown.classList.remove('show');
+                    if(langDropdown) langDropdown.classList.remove('show');
+                }
+            });
+        }
+
+        if (notificationBtn && notificationDropdown) {
+            notificationBtn.addEventListener('click', function(e) {
+                if (!e.target.closest('.notif-body') && !e.target.closest('.notif-footer')) {
+                    e.preventDefault();
+                    notificationDropdown.classList.toggle('show');
+                    if(profileDropdown) profileDropdown.classList.remove('show');
+                    if(langDropdown) langDropdown.classList.remove('show');
+                }
+            });
+        }
+        
+        if (btnLangToggle && langDropdown) {
+            btnLangToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                langDropdown.classList.toggle('show');
+                if(profileDropdown) profileDropdown.classList.remove('show');
+                if(notificationDropdown) notificationDropdown.classList.remove('show');
+            });
+        }
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(e) {
+            if (adminProfileBtn && !adminProfileBtn.contains(e.target)) {
+                profileDropdown.classList.remove('show');
+            }
+            if (notificationBtn && !notificationBtn.contains(e.target)) {
+                notificationDropdown.classList.remove('show');
+            }
+            if (btnLangToggle && !btnLangToggle.contains(e.target) && !langDropdown.contains(e.target)) {
+                langDropdown.classList.remove('show');
+            }
+        });
+
+        // Search Input Logic
+        const adminSearchInput = document.getElementById('adminSearchInput');
+        if (adminSearchInput) {
+            adminSearchInput.addEventListener('keyup', function(e) {
+                const val = this.value.trim().toLowerCase();
+                const activeView = document.querySelector('.view-section.active');
+                if(!activeView) return;
+                
+                const rows = activeView.querySelectorAll('tbody tr');
+                if(rows.length > 0) {
+                    rows.forEach(r => {
+                        const txt = r.innerText.toLowerCase();
+                        r.style.display = txt.includes(val) ? '' : 'none';
+                    });
+                }
+                
+                const cards = activeView.querySelectorAll('.comment-mod-card');
+                if(cards.length > 0) {
+                    cards.forEach(c => {
+                        const txt = c.innerText.toLowerCase();
+                        c.style.display = txt.includes(val) ? '' : 'none';
+                    });
+                }
+            });
+        }
+
+        let chartsInitialized = false;
+        function initCharts() {
+            if(chartsInitialized) return;
+            chartsInitialized = true;
+            
+            // Mengubah grafik sesuai konteks kesehatan (Kategori Artikel)
+            const ctxKategori = document.getElementById('chartKategori').getContext('2d');
+            new Chart(ctxKategori, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Kesehatan Umum', 'Kesehatan Mental', 'Gaya Hidup', 'Diet & Gizi', 'Penyakit Dalam'],
+                    datasets: [{
+                        data: [45, 25, 15, 10, 5],
+                        backgroundColor: ['#10b981', '#ef4444', '#f59e0b', '#3b82f6', '#e11d48'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: { 
+                    cutout: '65%', 
+                    plugins: { 
+                        legend: { position: 'right', labels: { boxWidth: 12, usePointStyle: true, font: {family: 'Inter'} } } 
+                    } 
+                }
+            });
+
+            // Mengubah grafik status publikasi artikel
+            const ctxStatus = document.getElementById('chartStatus').getContext('2d');
+            new Chart(ctxStatus, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Tayang / Publik', 'Draft Tersimpan', 'Perlu Revisi', 'Ditarik'],
+                    datasets: [{
+                        data: [85, 10, 3, 2],
+                        backgroundColor: ['#e11d48', '#f59e0b', '#ef4444', '#64748b'],
+                        borderWidth: 0,
+                    }]
+                },
+                options: { 
+                    cutout: '65%', 
+                    plugins: { 
+                        legend: { position: 'right', labels: { boxWidth: 12, usePointStyle: true, font: {family: 'Inter'} } } 
+                    } 
+                }
+            });
+
+            // Mengubah grafik pengunjung bulanan
+            const ctxPengunjung = document.getElementById('chartPengunjung').getContext('2d');
+            new Chart(ctxPengunjung, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt'],
+                    datasets: [{
+                        label: 'Pengunjung',
+                        data: [12, 19, 15, 25, 30, 28, 42, 50],
+                        backgroundColor: '#e11d48',
+                        borderRadius: 4,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: { 
+                    maintainAspectRatio: false, 
+                    plugins: { legend: { display: false } }, 
+                    scales: { 
+                        y: { beginAtZero: true, grid: { borderDash: [4, 4], color: '#f1f5f9' }, border: {display: false} }, 
+                        x: { grid: { display: false }, border: {display: false} } 
+                    } 
+                }
+            });
+        }
+    </script>
+    
+    <!-- Global Modal HTML -->
+    <div class="admin-modal-overlay" id="globalModal">
+        <div class="admin-modal-box">
+            <div class="admin-modal-header">
+                <h3 id="gModalTitle">Judul</h3>
+                <button class="admin-modal-close" onclick="closeAdminModal()">&times;</button>
+            </div>
+            <div class="admin-modal-body" id="gModalBody"></div>
+            <div class="admin-modal-footer">
+                <button class="btn-action" style="background:#e2e8f0;color:#475569;" onclick="closeAdminModal()">Batal</button>
+                <button class="btn-action primary" id="gModalSave">Simpan</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="admin-data.js"></script>
+</body>
+</html>

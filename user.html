@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthUp - Dashboard Pengguna</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Ionicons -->
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+    <style>
+        :root {
+            --primary: #e11d48; /* Merah sesuai landing page */
+            --primary-soft: rgba(225, 29, 72, 0.08);
+            --bg-site: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --card-shadow: 0 4px 20px -2px rgba(0,0,0,0.03);
+            --radius: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Outfit', sans-serif; background: var(--bg-site); color: var(--text-dark); overflow: hidden; }
+
+        .dashboard-container { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+
+        /* ========= LEFT SIDEBAR ========= */
+        .sidebar-left { width: 280px; background: var(--white); border-right: 1px solid #f1f5f9; display: flex; flex-direction: column; padding: 2rem 1.5rem; transition: all 0.3s; }
+        .logo-area { display: flex; align-items: center; gap: 12px; margin-bottom: 3rem; padding-left: 0.5rem; }
+        .logo-icon { width: 36px; height: 36px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.4rem; }
+        .logo-text { font-weight: 800; font-size: 1.4rem; letter-spacing: -0.5px; }
+        
+        .side-nav { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .nav-link { 
+            display: flex; align-items: center; gap: 14px; padding: 1rem 1.25rem; 
+            border-radius: 16px; color: var(--text-muted); text-decoration: none; 
+            font-weight: 600; transition: all 0.2s; font-size: 0.95rem;
+        }
+        .nav-link ion-icon { font-size: 1.4rem; }
+        .nav-link:hover { color: var(--primary); background: var(--primary-soft); }
+        .nav-link.active { background: var(--primary-soft); color: var(--primary); font-weight: 800; }
+
+        .premium-banner { 
+            background: linear-gradient(135deg, #fb7185, #e11d48); border-radius: var(--radius); 
+            padding: 1.5rem; color: white; display: flex; flex-direction: column; gap: 12px; margin-top: 2rem;
+            box-shadow: 0 10px 25px rgba(225, 29, 72, 0.2);
+        }
+        .premium-banner p { font-size: 0.85rem; opacity: 0.9; line-height: 1.4; }
+        .btn-upgrade { 
+            background: white; color: var(--primary); border: none; padding: 0.8rem; 
+            border-radius: 12px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* ========= MIDDLE CONTENT AREA ========= */
+        .main-content { flex: 1; padding: 2rem 2.5rem; overflow-y: auto; scroll-behavior: smooth; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+        .header-left h1 { font-size: 1.75rem; font-weight: 800; }
+        .search-bar { 
+            background: #f1f5f9; border-radius: 16px; display: flex; align-items: center; 
+            padding: 0 1.25rem; width: 400px; height: 50px; gap: 12px;
+        }
+        .search-bar input { background: transparent; border: none; outline: none; width: 100%; font-family: inherit; font-size: 0.95rem; }
+        .search-bar ion-icon { color: var(--text-muted); font-size: 1.2rem; }
+
+        /* Stats Row */
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { 
+            background: var(--white); padding: 2rem; border-radius: var(--radius); 
+            box-shadow: var(--card-shadow); display: flex; justify-content: space-between; align-items: center;
+        }
+        .stat-info h4 { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; }
+        .stat-info h2 { font-size: 2rem; font-weight: 800; letter-spacing: -1px; }
+        .stat-info p { font-size: 0.8rem; font-weight: 700; margin-top: 0.5rem; }
+        .stat-info p.up { color: #10b981; }
+        .stat-chart-mini { width: 60px; height: 60px; position: relative; }
+        
+        /* Charts Section */
+        .charts-row { display: grid; grid-template-columns: 2fr 1.2fr; gap: 1.5rem; margin-bottom: 2rem; }
+        .chart-card { background: var(--white); border-radius: var(--radius); padding: 2rem; box-shadow: var(--card-shadow); }
+        .chart-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .chart-legend { display: flex; gap: 1.5rem; font-size: 0.8rem; font-weight: 700; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        .list-card { background: var(--white); border-radius: var(--radius); padding: 2rem; box-shadow: var(--card-shadow); }
+        .list-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 1.5rem; }
+        .acquisition-item { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; }
+        .acq-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .acq-name { flex: 1; font-size: 0.9rem; font-weight: 600; }
+        .acq-bar { height: 6px; background: #f1f5f9; border-radius: 10px; flex: 2; position: relative; overflow: hidden; }
+        .acq-progress { height: 100%; border-radius: 10px; position: absolute; left: 0; top: 0; }
+        .acq-val { font-size: 0.85rem; font-weight: 800; width: 40px; text-align: right; }
+
+        /* ========= RIGHT SIDEBAR ========= */
+        .sidebar-right { width: 340px; background: var(--white); border-left: 1px solid #f1f5f9; padding: 2rem; overflow-y: auto; display: flex; flex-direction: column; gap: 2.5rem; }
+        .right-top-icons { display: flex; justify-content: flex-end; gap: 1.5rem; color: var(--text-muted); font-size: 1.4rem; cursor: pointer; }
+        
+        .profile-hub { text-align: center; }
+        .profile-avatar { width: 110px; height: 110px; border-radius: 50%; margin: 0 auto 1.5rem; border: 4px solid #f1f5f9; object-fit: cover; }
+        .profile-hub h3 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.4rem; }
+        .profile-hub p { font-size: 0.9rem; color: var(--text-muted); font-weight: 500; margin-bottom: 1.2rem; }
+        .profile-loc { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--primary); font-size: 0.85rem; font-weight: 700; }
+
+        .reminders-section h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .reminder-item { display: flex; gap: 14px; margin-bottom: 1.5rem; }
+        .reminder-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+        .reminder-text { flex: 1; }
+        .reminder-text p { font-size: 0.85rem; font-weight: 700; margin-top: 2px; }
+        .reminder-text span { font-size: 0.8rem; color: var(--text-muted); }
+        .btn-renew { color: var(--primary); text-decoration: none; display: block; margin-top: 4px; font-weight: 800; font-size: 0.8rem; }
+
+        /* ========= VIEW SECTIONS ========= */
+        .view-section { display: none; }
+        .view-section.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Toast */
+        .toast-popup { position: fixed; top: 2rem; right: 2rem; background: white; padding: 1rem 1.5rem; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); z-index: 2000; display: flex; align-items: center; gap: 12px; transform: translateX(120%); transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .toast-popup.show { transform: translateX(0); }
+
+        /* PRICING MODAL */
+        .pricing-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 1000; display: none; align-items: center; justify-content: center; }
+        .pricing-modal { background: var(--white); border-radius: 32px; width: 90%; max-width: 1050px; padding: 4rem 3rem; position: relative; animation: modalPop 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28); }
+        @keyframes modalPop { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .pricing-close { position: absolute; top: 25px; right: 25px; width: 44px; height: 44px; background: #f8fafc; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); font-size: 1.5rem; transition: 0.2s; }
+        .pricing-close:hover { background: #f1f5f9; color: var(--primary); }
+        .pricing-header { text-align: center; margin-bottom: 3.5rem; }
+        .pricing-header h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text-dark); letter-spacing: -1px; }
+        .pricing-header p { color: var(--text-muted); font-size: 1.1rem; }
+
+        .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+        .plan-card { border: 1.5px solid #f1f5f9; padding: 3rem 2rem; border-radius: 28px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; background: #fff; }
+        .plan-card:hover { border-color: var(--primary); transform: translateY(-10px); box-shadow: 0 30px 60px rgba(225, 29, 72, 0.08); }
+        .plan-card.featured { border-color: var(--primary); background: #fffafb; border-width: 2px; }
+        .plan-badge { position: absolute; top: 20px; right: -35px; background: var(--primary); color: white; padding: 6px 45px; transform: rotate(45deg); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; }
+
+        .plan-type { font-weight: 800; color: var(--text-muted); margin-bottom: 30px; letter-spacing: 1px; font-size: 0.8rem; text-transform: uppercase; }
+        .plan-price { font-size: 3rem; font-weight: 800; color: var(--text-dark); margin-bottom: 15px; }
+        .plan-price span { font-size: 1.1rem; color: var(--text-muted); font-weight: 600; }
+        .plan-desc { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 2.5rem; min-height: 44px; line-height: 1.5; }
+
+        .plan-features { list-style: none; margin-bottom: 3rem; display: flex; flex-direction: column; gap: 1.25rem; }
+        .plan-features li { display: flex; align-items: center; gap: 12px; font-size: 0.95rem; font-weight: 600; color: #334155; }
+        .plan-features li ion-icon { color: var(--primary); font-size: 1.4rem; }
+        .plan-features li.off { opacity: 0.25; }
+
+        .btn-choose { width: 100%; padding: 1.25rem; border: none; border-radius: 18px; font-weight: 800; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        .btn-choose.outline { border: 2.5px solid #e2e8f0; background: transparent; color: var(--text-dark); }
+        .btn-choose.primary { background: var(--primary); color: white; box-shadow: 0 15px 30px rgba(225, 29, 72, 0.2); }
+
+        /* ========= RESPONSIVE (HP-FRIENDLY) ========= */
+        @media (max-width: 1100px) {
+            .sidebar-right { display: none; }
+        }
+
+        @media (max-width: 991px) {
+            body { overflow-y: auto !important; height: auto; }
+            .dashboard-container { flex-direction: column; height: auto; overflow: visible; }
+            .sidebar-left { 
+                width: 100%; height: auto; flex-direction: row; align-items: center; justify-content: space-between; 
+                position: sticky; top: 0; z-index: 500; border-right: none; border-bottom: 1px solid #f1f5f9; padding: 1rem 1.5rem;
+                background: white;
+            }
+            .logo-area { margin-bottom: 0; }
+            #desktopLogo { display: none !important; }
+            .side-nav { display: none; }
+            .premium-banner { display: none; }
+
+            .mobile-header-left { display: flex !important; align-items: center; gap: 12px; }
+            .mobile-burger { display: flex !important; font-size: 1.8rem; color: var(--text-dark); cursor: pointer; }
+
+            .mobile-bottom-nav { 
+                display: flex !important; position: fixed; bottom: 0; left: 0; width: 100%; height: 70px; 
+                background: white; border-top: 1px solid #f1f5f9; z-index: 1000; justify-content: space-around; align-items: center;
+                box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            }
+            .mobile-nav-item { 
+                flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--text-muted); font-size: 0.7rem; font-weight: 700;
+            }
+            .mobile-nav-item ion-icon { font-size: 1.4rem; }
+            .mobile-nav-item.active { color: var(--primary); }
+
+            /* Hamburger Overlay */
+            .sidebar-overlay { 
+                position: fixed; top: 0; left: -100%; width: 300px; height: 100%; background: white; z-index: 2000; 
+                transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: block !important; padding: 2rem 1.5rem; 
+                box-shadow: 20px 0 50px rgba(0,0,0,0.1); 
+            }
+            .sidebar-overlay.active { left: 0; }
+            .sidebar-mask { 
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); 
+                z-index: 1999; display: none; backdrop-filter: blur(4px); 
+            }
+            .sidebar-mask.active { display: block; }
+            .overlay-nav { display: flex; flex-direction: column; gap: 8px; margin-top: 2rem; }
+            .overlay-link { 
+                display: flex; align-items: center; gap: 15px; padding: 0.9rem 1.25rem; border-radius: 12px; 
+                color: var(--text-dark); text-decoration: none; font-weight: 700; font-size: 0.95rem;
+            }
+            .overlay-link.active { background: var(--primary-soft); color: var(--primary); }
+            .overlay-link ion-icon { font-size: 1.4rem; color: var(--text-muted); }
+            .overlay-link.active ion-icon { color: var(--primary); }
+            .main-content { padding: 1.5rem 1rem; padding-bottom: 90px; height: auto; }
+            .top-header { flex-direction: column; align-items: flex-start; gap: 15px; margin-bottom: 2rem; }
+            .search-bar { width: 100%; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .charts-row { grid-template-columns: 1fr; }
+            
+            /* SQUASHED MODAL FIX */
+            .pricing-modal { width: 95% !important; max-width: 500px; padding: 2rem 1.25rem !important; height: 90vh; overflow-y: auto; border-radius: 24px; }
+            .plans-grid { grid-template-columns: 1fr !important; gap: 2rem !important; margin-top: 2rem !important; }
+            .plan-card { padding: 2rem 1.5rem !important; width: 100% !important; min-height: auto !important; }
+            .plan-price { font-size: 2.2rem !important; }
+        }
+
+        .mobile-bottom-nav { display: none; }
+        .mobile-header-left { display: none; }
+        .sidebar-overlay { display: none; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div id="toastNotif" class="toast-popup">
+        <ion-icon name="checkmark-circle" style="color: #10b981; font-size: 1.5rem;"></ion-icon>
+        <span id="toastMsg" style="font-weight: 700;">Notifikasi</span>
+    </div>
+
+    <div class="dashboard-container">
+        <!-- SIDEBAR KIRI -->
+        <aside class="sidebar-left">
+            <div class="mobile-header-left">
+                <div class="mobile-burger" onclick="toggleMobileSidebar()"><ion-icon name="menu-outline"></ion-icon></div>
+                <div class="logo-area" style="margin:0; padding:0;">
+                    <div class="logo-icon"><ion-icon name="pulse"></ion-icon></div>
+                    <div class="logo-text">HealthUp</div>
+                </div>
+            </div>
+
+            <div class="logo-area" id="desktopLogo">
+                <div class="logo-icon"><ion-icon name="pulse"></ion-icon></div>
+                <div class="logo-text">HealthUp</div>
+            </div>
+
+            <nav class="side-nav">
+                <a href="#view-ringkasan" class="nav-link active" onclick="navToView('view-ringkasan', this)"><ion-icon name="grid-outline"></ion-icon> Dashboard</a>
+                <a href="index.html" class="nav-link"><ion-icon name="home-outline"></ion-icon> Beranda</a>
+                <a href="#view-profil" class="nav-link" onclick="navToView('view-profil', this)"><ion-icon name="person-outline"></ion-icon> Profil Saya</a>
+                <a href="#view-tersimpan" class="nav-link" onclick="navToView('view-tersimpan', this)"><ion-icon name="bookmark-outline"></ion-icon> Simpanan</a>
+                <a href="#view-cekkesehatan" class="nav-link" onclick="navToView('view-cekkesehatan', this)"><ion-icon name="fitness-outline"></ion-icon> Cek Kesehatan</a>
+                <a href="#view-games" class="nav-link" onclick="navToView('view-games', this)"><ion-icon name="game-controller-outline"></ion-icon> Kuis & Game</a>
+                <a href="#view-dokter" class="nav-link" onclick="navToView('view-dokter', this)"><ion-icon name="ribbon-outline"></ion-icon> Verifikasi Pakar</a>
+                <a href="#" class="nav-link" onclick="logoutUser()"><ion-icon name="log-out-outline"></ion-icon> Keluar</a>
+            </nav>
+
+            <div class="premium-banner">
+                <ion-icon name="diamond" style="font-size: 2rem;"></ion-icon>
+                <h4 style="font-weight: 800;">Menjadi Premium!</h4>
+                <p>Buka semua alat kesehatan dan dapatkan konsultasi privat.</p>
+                <button class="btn-upgrade" onclick="openUpgradeModal()">Upgrade Sekarang</button>
+            </div>
+        </aside>
+
+        <!-- MOBILE BOTTOM NAV (Simplified) -->
+        <div class="mobile-bottom-nav">
+            <a href="#view-ringkasan" class="mobile-nav-item active" onclick="navToView('view-ringkasan', this)"><ion-icon name="grid-outline"></ion-icon> Utama</a>
+            <a href="index.html" class="mobile-nav-item"><ion-icon name="home-outline"></ion-icon> Beranda</a>
+            <a href="#view-profil" class="mobile-nav-item" onclick="navToView('view-profil', this)"><ion-icon name="person-outline"></ion-icon> Profil</a>
+        </div>
+
+        <!-- MOBILE BURGER OVERLAY -->
+        <div class="sidebar-mask" id="sidebarMask" onclick="toggleMobileSidebar()"></div>
+        <div class="sidebar-overlay" id="sidebarOverlay">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="logo-area" style="margin:0;">
+                    <div class="logo-icon"><ion-icon name="pulse"></ion-icon></div>
+                    <div class="logo-text">HealthUp</div>
+                </div>
+                <div onclick="toggleMobileSidebar()" style="font-size:1.8rem; color:var(--text-muted);"><ion-icon name="close"></ion-icon></div>
+            </div>
+            
+            <nav class="overlay-nav">
+                <a href="#view-ringkasan" class="overlay-link active" onclick="navToView('view-ringkasan', this); toggleMobileSidebar()"><ion-icon name="grid-outline"></ion-icon> Dashboard</a>
+                <a href="#view-cekkesehatan" class="overlay-link" onclick="navToView('view-cekkesehatan', this); toggleMobileSidebar()"><ion-icon name="fitness-outline"></ion-icon> Cek Kesehatan</a>
+                <a href="#view-games" class="overlay-link" onclick="navToView('view-games', this); toggleMobileSidebar()"><ion-icon name="game-controller-outline"></ion-icon> Kuis & Game</a>
+                <a href="#view-tersimpan" class="overlay-link" onclick="navToView('view-tersimpan', this); toggleMobileSidebar()"><ion-icon name="bookmark-outline"></ion-icon> Simpanan</a>
+                <a href="#view-dokter" class="overlay-link" onclick="navToView('view-dokter', this); toggleMobileSidebar()"><ion-icon name="ribbon-outline"></ion-icon> Verifikasi Pakar</a>
+                <a href="#" class="overlay-link" onclick="openUpgradeModal(); toggleMobileSidebar()" style="color:var(--primary); background:var(--primary-soft);"><ion-icon name="diamond"></ion-icon> Upgrade Pro</a>
+                <hr style="border:none; border-bottom:1px solid #f1f5f9; margin:10px 0;">
+                <a href="#" class="overlay-link" onclick="logoutUser()"><ion-icon name="log-out-outline"></ion-icon> Keluar</a>
+            </nav>
+        </div>
+
+        <!-- KONTEN UTAMA -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p style="color:var(--text-muted); font-weight:600;">Monitor progres Anda setiap hari.</p>
+                </div>
+                <div class="search-bar">
+                    <ion-icon name="search-outline"></ion-icon>
+                    <input type="text" placeholder="Cari artikel atau alat kesehatan...">
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <div id="view-ringkasan" class="view-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h4>Skor Kesehatan</h4>
+                            <h2 id="dispHealthScore">84</h2>
+                            <p class="up">+12% Naik</p>
+                        </div>
+                        <div class="stat-chart-mini"><canvas id="miniChart1"></canvas></div>
+                    </div>
+                    <div class="stat-card" style="cursor:pointer;" onclick="window.location.href='index.html#artikel'">
+                        <div class="stat-info">
+                            <h4>Eksplorasi Artikel</h4>
+                            <h2 id="statSavedCount">0</h2>
+                            <p style="color:var(--primary); font-weight:800;">Baca & Simpan →</p>
+                        </div>
+                        <div class="stat-chart-mini"><canvas id="miniChart2"></canvas></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-info">
+                            <h4>Skor Kuis</h4>
+                            <h2 id="statGameScore">0</h2>
+                            <p class="up" style="color: #ec4899;">Stabil</p>
+                        </div>
+                        <div class="stat-chart-mini"><canvas id="miniChart3"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card">
+                        <h3>
+                            Statistik Aktivitas
+                            <div class="chart-legend">
+                                <div class="legend-item"><div class="legend-dot" style="background:#e11d48;"></div> Baca</div>
+                                <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;"></div> Kuis</div>
+                            </div>
+                        </h3>
+                        <div style="height: 300px;"><canvas id="userActivityChart"></canvas></div>
+                    </div>
+                    <div class="list-card">
+                        <h3>Keterlibatan</h3>
+                        <div class="acquisition-item">
+                            <div class="acq-dot" style="background:#e11d48;"></div>
+                            <div class="acq-name">Artikel</div>
+                            <div class="acq-bar"><div class="acq-progress" style="background:#e11d48; width: 80%;"></div></div>
+                            <div class="acq-val">80%</div>
+                        </div>
+                        <div class="acquisition-item">
+                            <div class="acq-dot" style="background:#fbbf24;"></div>
+                            <div class="acq-name">Game</div>
+                            <div class="acq-bar"><div class="acq-progress" style="background:#fbbf24; width: 55%;"></div></div>
+                            <div class="acq-val">55%</div>
+                        </div>
+                        <div class="acquisition-item">
+                            <div class="acq-dot" style="background:#f87171;"></div>
+                            <div class="acq-name">Cek Kesehatan</div>
+                            <div class="acq-bar"><div class="acq-progress" style="background:#f87171; width: 47%;"></div></div>
+                            <div class="acq-val">47%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-row">
+                    <div class="chart-card" style="height: 250px;">
+                        <h3>Progres Kesehatan (Waktu)</h3>
+                        <div style="height: 150px;"><canvas id="healthTimeChart"></canvas></div>
+                    </div>
+                    <div class="chart-card" style="padding: 1.5rem; text-align: center;">
+                        <h3>Tipe Aktivitas</h3>
+                        <div style="height: 150px;"><canvas id="activityTypeChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profil View -->
+            <div id="view-profil" class="view-section">
+                <div class="chart-card">
+                    <h3 style="margin-bottom: 25px;">Pengaturan Akun</h3>
+                    <div style="display:flex; gap:2rem; flex-wrap:wrap;">
+                        <div style="flex:1; min-width:300px;">
+                            <label style="display:block; margin-bottom: 8px; font-weight:700; font-size:0.9rem;">Nama Lengkap</label>
+                            <input type="text" id="setUserName" style="width:100%; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px; outline:none;" class="focus-input">
+                            
+                            <label style="display:block; margin-bottom: 8px; font-weight:700; font-size:0.9rem;">Alamat Email</label>
+                            <input type="text" id="setUserEmail" readonly style="width:100%; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px; background:#f8fafc; color:#94a3b8;">
+                            
+                            <label style="display:block; margin-bottom: 8px; font-weight:700; font-size:0.9rem;">Kata Sandi Baru</label>
+                            <input type="password" id="setUserPass" style="width:100%; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px; outline:none;" placeholder="Kosongkan jika tidak ada perubahan">
+                            
+                            <button class="btn-upgrade" onclick="saveUserProfile()" style="margin-top:10px; width:100%; padding:15px; font-size:1rem;">Simpan Perubahan</button>
+                        </div>
+                        <div style="width:250px; text-align:center;">
+                            <p style="font-weight:700; margin-bottom:1rem;">Foto Profil</p>
+                            <div style="position:relative; width:150px; height:150px; margin:0 auto;">
+                                <img src="https://i.pravatar.cc/150?u=healthup" id="profilPicLarge" style="width:100%; height:100%; border-radius:50%; object-fit:cover; border:4px solid #f1f5f9;">
+                                <button onclick="document.getElementById('avatarInput').click()" style="position:absolute; bottom:0; right:0; background:var(--primary); color:white; border:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 10px rgba(0,0,0,0.1);"><ion-icon name="camera-outline"></ion-icon></button>
+                            </div>
+                            <input type="file" id="avatarInput" style="display:none;" accept="image/*" onchange="handleAvatarChange(event)">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tersimpan View -->
+            <div id="view-tersimpan" class="view-section">
+                <div class="chart-card">
+                    <h3>Koleksi Artikel Anda</h3>
+                    <div style="margin-top: 1rem;">
+                        <table style="width:100%; border-collapse: collapse;">
+                            <thead style="text-align:left;">
+                                <tr style="border-bottom: 2px solid #f1f5f9;">
+                                    <th style="padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">JUDUL</th>
+                                    <th style="padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">TANGGAL SIMPAN</th>
+                                    <th style="padding: 1rem; font-size: 0.85rem; color: var(--text-muted);">AKSI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelSavedBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cek Kesehatan View -->
+            <div id="view-cekkesehatan" class="view-section">
+                <div class="chart-card">
+                    <h3 style="margin-bottom: 2rem;">Alat Skrining Mandiri</h3>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                        <div style="border:1px solid #f1f5f9; padding:1.5rem; border-radius:20px; cursor:pointer; text-align:center;" onclick="openHealthCheck('bmi')">
+                            <ion-icon name="body" style="font-size:2.5rem; color:#f87171;"></ion-icon>
+                            <p style="font-weight:800; margin-top:10px;">Kalkulator IMT</p>
+                        </div>
+                        <div style="border:1px solid #f1f5f9; padding:1.5rem; border-radius:20px; cursor:pointer; text-align:center;" onclick="openHealthCheck('stress')">
+                            <ion-icon name="happy" style="font-size:2.5rem; color:#fbbf24;"></ion-icon>
+                            <p style="font-weight:800; margin-top:10px;">Tingkat Stres</p>
+                        </div>
+                        <div style="border:1px solid #f1f5f9; padding:1.5rem; border-radius:20px; cursor:pointer; text-align:center;" onclick="openHealthCheck('germas')">
+                            <ion-icon name="water" style="font-size:2.5rem; color:#10b981;"></ion-icon>
+                            <p style="font-weight:800; margin-top:10px;">Standar PHBS</p>
+                        </div>
+                    </div>
+                    
+                    <!-- PREMIUM HEADER -->
+                    <div id="premiumToolsHeader" style="display:none; margin-top: 3.5rem; border-top: 2px dashed #f1f5f9; padding-top: 2rem;">
+                        <h3 style="margin-bottom: 2rem; color: var(--primary); display: flex; align-items: center; gap: 10px;">
+                            <ion-icon name="diamond"></ion-icon> Skrining Pakar (PRO)
+                        </h3>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:1.5rem;">
+                            <div style="border:1.5px solid var(--primary-soft); background: var(--primary-soft); padding:1.5rem; border-radius:24px; cursor:pointer; text-align:center; transition:0.3s;" onclick="openHealthCheck('heart')">
+                                <ion-icon name="heart" style="font-size:2.5rem; color: #ef4444;"></ion-icon>
+                                <p style="font-weight:800; margin-top:10px;">Risiko Jantung</p>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">Khusus Gold Plus</span>
+                            </div>
+                            <div style="border:1.5px solid var(--primary-soft); background: var(--primary-soft); padding:1.5rem; border-radius:24px; cursor:pointer; text-align:center; transition:0.3s;" onclick="openHealthCheck('mental')">
+                                <ion-icon name="analytics" style="font-size:2.5rem; color: #6366f1;"></ion-icon>
+                                <p style="font-weight:800; margin-top:10px;">Kesehatan Mental</p>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">Khusus Gold Plus</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="healthCheckForm" style="display:none; margin-top: 2rem; padding:2rem; background:#f8fafc; border-radius:20px;"></div>
+                </div>
+            </div>
+
+            <!-- Arcade View -->
+            <div id="view-games" class="view-section">
+                <div class="chart-card">
+                    <div id="gameContainer" style="max-width: 500px; margin: 0 auto; text-align: center;">
+                        <div id="gameStateStart">
+                            <ion-icon name="game-controller" style="font-size: 5rem; color: var(--primary); margin-bottom: 1.5rem;"></ion-icon>
+                            <h2 style="font-weight:800;">Med-Arcade</h2>
+                            <p style="color: var(--text-muted); margin: 10px 0 30px;">Sesi Mitos vs Fakta Kesehatan</p>
+                            <button class="btn-upgrade" style="width: auto; padding: 12px 30px;" onclick="startGame()">Mulai Game</button>
+                        </div>
+                        <div id="gameStatePlay" style="display:none;">
+                            <p style="font-weight:800;">Skor: <span id="gameScore" style="color:var(--primary);">0</span></p>
+                            <div style="background:#f1f5f9; padding:2rem; border-radius:20px; margin: 1.5rem 0 2rem;">
+                                <h3 id="gameQuestionText" style="margin:0; font-size:1.1rem;"></h3>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                                <button class="btn-upgrade" style="flex:1; background:#10b981; color:white;" onclick="answerGame('fakta')">FAKTA</button>
+                                <button class="btn-upgrade" style="flex:1; background:#ef4444; color:white;" onclick="answerGame('mitos')">MITOS</button>
+                            </div>
+                        </div>
+                        <div id="gameFeedback" style="display:none;">
+                            <h3 id="feedbackTitle" style="font-weight:800; margin-bottom:1rem;"></h3>
+                            <p id="feedbackExpl" style="font-size:0.9rem; line-height:1.6; margin-bottom:1.5rem;"></p>
+                            <button class="btn-upgrade" style="width: auto; padding: 10px 25px;" onclick="nextQuestion()">Lanjut</button>
+                        </div>
+                        <div id="gameStateEnd" style="display:none;">
+                            <div id="finalEmoji" style="font-size:4rem; margin-bottom:10px;">🏆</div>
+                            <h2 style="font-weight:800; color:var(--primary); font-size:3rem;" id="finalScoreText">100</h2>
+                            <p id="finalRankText" style="font-weight:700; margin-bottom:2rem;"></p>
+                            <button class="btn-upgrade" style="width: auto; padding: 12px 30px;" onclick="resetGame()">Main Lagi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dokter/Verifikasi View -->
+            <div id="view-dokter" class="view-section">
+                <div class="chart-card">
+                    <h3 style="margin-bottom: 2rem;">Verifikasi Tenaga Medis</h3>
+                    <div id="formPengajuanWrapper">
+                        <label style="display:block; margin-bottom: 8px; font-weight:700; font-size:0.9rem;">Spesialisasi</label>
+                        <input type="text" id="docSpecialty" style="width:100%; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px;" placeholder="Contoh: Sp.A">
+                        <label style="display:block; margin-bottom: 8px; font-weight:700; font-size:0.9rem;">Nomor STR</label>
+                        <input type="text" id="docSTR" style="width:100%; padding:14px; border-radius:12px; border:1px solid #e2e8f0; margin-bottom:20px;" placeholder="ID Medis Valid">
+                        <button class="btn-upgrade" style="width:100%; padding:15px;" onclick="submitDoctorApplication()">Kirim Dokumen</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- SIDEBAR KANAN -->
+        <aside class="sidebar-right">
+            <div class="right-top-icons">
+                <ion-icon name="help-circle-outline"></ion-icon>
+                <ion-icon name="settings-outline"></ion-icon>
+                <ion-icon name="notifications-outline"></ion-icon>
+            </div>
+
+            <div class="profile-hub">
+                <img src="https://i.pravatar.cc/150?u=healthup" alt="Avatar" class="profile-avatar" id="rightSidenavAvatar">
+                <h3 id="rightSidenavName">Nama Pengguna</h3>
+                <p id="rightSidenavRole">Member Regular</p>
+                <div class="profile-loc">
+                    <ion-icon name="location"></ion-icon>
+                    Jakarta, ID
+                </div>
+            </div>
+
+            <div class="reminders-section">
+                <h3>
+                    Pengingat 
+                    <ion-icon name="notifications" style="font-size:1.2rem; color: #facc15;"></ion-icon>
+                </h3>
+                
+                <div class="reminder-item">
+                    <div class="reminder-icon" style="background:#fef3c7; color:#d97706;"><ion-icon name="refresh"></ion-icon></div>
+                    <div class="reminder-text">
+                        <p>Cek IMT Anda.</p>
+                        <span>Terakhir cek 30 hari lalu</span>
+                        <a href="#" class="btn-renew" onclick="navToView('view-cekkesehatan')">Cek Sekarang</a>
+                    </div>
+                </div>
+
+                <div class="reminder-item">
+                    <div class="reminder-icon" style="background:#e0f2fe; color:#0ea5e9;"><ion-icon name="book"></ion-icon></div>
+                    <div class="reminder-text">
+                        <p>4 Artikel baru untukmu.</p>
+                        <span>Kategori Nutrisi & Kesehatan</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- PRICING MODAL -->
+    <div class="pricing-overlay" id="pricingOverlay" onclick="if(event.target === this) closeUpgradeModal()">
+        <div class="pricing-modal">
+            <div class="pricing-close" onclick="closeUpgradeModal()">&times;</div>
+            <div class="pricing-header">
+                <h2>HealthUp Premium 👑</h2>
+                <p>Beralih ke layanan pakar untuk proteksi kesehatan maksimal.</p>
+            </div>
+            
+            <div class="plans-grid">
+                <div class="plan-card">
+                    <div class="plan-type">BRONZE</div>
+                    <div class="plan-price">Rp0<span>/selamanya</span></div>
+                    <ul class="plan-features">
+                        <li><ion-icon name="checkmark-circle"></ion-icon> Artikel Standar</li>
+                        <li><ion-icon name="checkmark-circle"></ion-icon> Kuis Harian</li>
+                    </ul>
+                    <button class="btn-choose outline">Paket Saat Ini</button>
+                </div>
+                
+                <div class="plan-card featured">
+                    <div class="plan-badge">Terlaris</div>
+                    <div class="plan-type">GOLD PLUS</div>
+                    <div class="plan-price">Rp150k<span>/bln</span></div>
+                    <ul class="plan-features">
+                        <li><ion-icon name="checkmark-circle"></ion-icon> Semua Artikel Pakar</li>
+                        <li><ion-icon name="checkmark-circle"></ion-icon> Skrining Medis PRO</li>
+                        <li><ion-icon name="checkmark-circle"></ion-icon> Chat Dokter 24/7</li>
+                    </ul>
+                    <button class="btn-choose primary" onclick="upgradeUser('Gold Plus')">Pilih Gold</button>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-type">PLATINUM</div>
+                    <div class="plan-price">Rp300k<span>/bln</span></div>
+                    <ul class="plan-features">
+                        <li><ion-icon name="checkmark-circle"></ion-icon> Proteksi Keluarga</li>
+                        <li><ion-icon name="checkmark-circle"></ion-icon> Konsultasi Bebas</li>
+                    </ul>
+                    <button class="btn-choose outline" onclick="upgradeUser('Platinum Family')">Pilih Platinum</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="user-data.js"></script>
+    <script>
+        function toggleMobileSidebar() {
+            document.getElementById('sidebarOverlay').classList.toggle('active');
+            document.getElementById('sidebarMask').classList.toggle('active');
+        }
+
+        function syncUserUI() {
+            const user = JSON.parse(sessionStorage.getItem('healthup_current_user') || '{}');
+            if(user.name) {
+                document.getElementById('rightSidenavName').innerText = user.name;
+            }
+        }
+        syncUserUI();
+    </script>
+</body>
+</html>
